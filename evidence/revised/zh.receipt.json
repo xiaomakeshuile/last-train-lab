@@ -1,0 +1,100 @@
+{
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "pack": {
+    "byteSha256": "0fe15b12b51b326bfded6f7ac3a7114114ce74375d0611190f603e5649042e62",
+    "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae"
+  },
+  "principal": "box:reader",
+  "policy": {
+    "version": 1,
+    "default": "deny",
+    "rules": [
+      {
+        "effect": "allow",
+        "action": "query",
+        "principal": "box:reader",
+        "kind": "chunk"
+      },
+      {
+        "effect": "allow",
+        "action": "read",
+        "principal": "box:reader",
+        "kind": "chunk"
+      }
+    ]
+  },
+  "redacted": {
+    "caller": true
+  },
+  "receipt": {
+    "version": "openclaw-knolo-query-v1",
+    "receiptId": "qr_68c2c4720da04ff083b082dc",
+    "createdAt": "2026-12-31T15:23:46.308Z",
+    "imageId": "lantern",
+    "byteSha256": "0fe15b12b51b326bfded6f7ac3a7114114ce74375d0611190f603e5649042e62",
+    "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae",
+    "query": "杜松站 灯塔站",
+    "match": "all",
+    "hitCount": 1,
+    "durationMs": 3,
+    "queryResult": {
+      "version": 1,
+      "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae",
+      "plan": {
+        "version": 1,
+        "source": "knowledge-image-v5",
+        "kind": "chunk",
+        "filters": [],
+        "search": null,
+        "limit": 8,
+        "textQuery": {
+          "mode": "all",
+          "terms": [
+            {
+              "text": "杜松站",
+              "phrase": false
+            },
+            {
+              "text": "灯塔站",
+              "phrase": false
+            }
+          ],
+          "rank": "relevance"
+        }
+      },
+      "planRoot": "sha256-6cdab84fe939739c04ebf98e864a4cc2b65c490c1428dde90031cd8f8cb59d15",
+      "hits": [
+        {
+          "objectId": "sha256-bdb85691eea9273835fe842d7558fbd90b7dd9604ee1b07506c587d124a0150d",
+          "kind": "chunk"
+        }
+      ],
+      "resultRoot": "sha256-0ad0abe9f8cfa580295c736452f577bea2665e3c0c47901f3b04e40efa862f9c"
+    },
+    "authorization": {
+      "version": 1,
+      "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae",
+      "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+      "planRoot": "sha256-6cdab84fe939739c04ebf98e864a4cc2b65c490c1428dde90031cd8f8cb59d15",
+      "principal": "box:reader",
+      "action": "query",
+      "decision": "allow",
+      "allowedHits": [
+        {
+          "objectId": "sha256-bdb85691eea9273835fe842d7558fbd90b7dd9604ee1b07506c587d124a0150d",
+          "kind": "chunk"
+        }
+      ],
+      "deniedHits": [],
+      "authorizationRoot": "sha256-461c6cfe6dabec3366b05666fd58e890fd3145648cb42e387caf540cb0844e17"
+    },
+    "returned": [
+      {
+        "objectId": "sha256-bdb85691eea9273835fe842d7558fbd90b7dd9604ee1b07506c587d124a0150d",
+        "start": 0,
+        "end": 1600
+      }
+    ]
+  }
+}

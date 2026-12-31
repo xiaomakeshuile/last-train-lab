@@ -1,0 +1,26 @@
+{
+  "earlier": {
+    "ok": true,
+    "reason": "matches-fixture"
+  },
+  "stale": {
+    "ok": false,
+    "reason": "inapplicable-edition"
+  },
+  "future": {
+    "ok": false,
+    "reason": "inapplicable-edition"
+  },
+  "mistaken": {
+    "ok": false,
+    "reason": "answer-mismatch",
+    "different": [
+      "trip",
+      "departure"
+    ]
+  },
+  "correct": {
+    "ok": true,
+    "reason": "matches-fixture"
+  }
+}

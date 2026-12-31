@@ -1,0 +1,66 @@
+[
+  {
+    "id": "first",
+    "lang": "en",
+    "asOf": "2029-12-31T23:49",
+    "arrival": "2030-01-01T00:02",
+    "by": "2030-01-01T00:30",
+    "profile": "walk"
+  },
+  {
+    "id": "change",
+    "lang": "en",
+    "asOf": "2029-12-31T23:50",
+    "arrival": "2030-01-01T00:02",
+    "by": "2030-01-01T00:30",
+    "profile": "walk"
+  },
+  {
+    "id": "mirror",
+    "lang": "zh",
+    "asOf": "2029-12-31T23:50",
+    "arrival": "2030-01-01T00:02",
+    "by": "2030-01-01T00:30",
+    "profile": "walk"
+  },
+  {
+    "id": "access",
+    "lang": "zh",
+    "asOf": "2029-12-31T23:50",
+    "arrival": "2030-01-01T00:02",
+    "by": "2030-01-01T00:30",
+    "profile": "stepFree"
+  },
+  {
+    "id": "extra",
+    "lang": "en",
+    "asOf": "2029-12-31T23:50",
+    "arrival": "2030-01-01T00:01",
+    "by": "2030-01-01T00:07",
+    "profile": "walk"
+  },
+  {
+    "id": "late",
+    "lang": "en",
+    "asOf": "2029-12-31T23:50",
+    "arrival": "2030-01-01T00:03",
+    "by": "2030-01-01T00:30",
+    "profile": "walk"
+  },
+  {
+    "id": "equal",
+    "lang": "zh",
+    "asOf": "2029-12-31T23:49",
+    "arrival": "2030-01-01T00:02",
+    "by": "2030-01-01T00:08",
+    "profile": "walk"
+  },
+  {
+    "id": "walk",
+    "lang": "zh",
+    "asOf": "2029-12-31T23:49",
+    "arrival": "2030-01-01T00:12",
+    "by": "2030-01-01T00:21",
+    "profile": "stepFree"
+  }
+]

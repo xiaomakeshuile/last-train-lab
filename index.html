@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Last Train Lab · 末班车实验室</title>
+<style>
+:root{--ink:#112638;--paper:#f8f7f0;--line:#d7dcd9;--sea:#007565;--teal:#8ee6cc;--red:#ac3d28;--gold:#ffcb63;--muted:#4e6271;--mono:'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eee9;color:var(--ink);font:16px/1.45 'Segoe UI','Microsoft YaHei',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1104px;margin:auto;padding:21px 30px 48px}
+header,nav,.group,.station,.row,.tag,.rail,.controls,.identity{display:flex;align-items:center}
+header,nav,.row,.rail{justify-content:space-between}
+header{margin-bottom:16px}
+.identity{gap:10px;font-size:16px;letter-spacing:.02em;font-weight:750}
+.mark{width:34px;height:34px;color:var(--paper);background:var(--ink);padding:6px;border-radius:9px}
+button{color:inherit;font:inherit;font-size:14px;background:transparent;border:1px solid #97a8ab;border-radius:8px;cursor:pointer;padding:7px 13px;font-weight:600}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2586e2;outline-offset:4px}
+button:hover{background:#fff}
+h1,h2,h3,p{margin:0}
+.hero{background:#102a3e;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1.48fr 1fr;min-height:208px;color:#f5f8f7;position:relative}
+.hero-copy{padding:27px 0 26px 30px;align-self:center;z-index:2}
+.eyebrow{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.hero .eyebrow{color:var(--teal)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.1;margin:10px 0 12px;letter-spacing:-.035em;font-weight:720}
+.hero p{color:#deeaee;font-size:15px;max-width:550px}
+.city{width:100%;height:100%;position:absolute;inset:0 0 0 auto;max-width:45%}
+.rail{gap:11px;padding:14px 2px;border-bottom:1px solid #b5c3c3}
+.station{gap:12px;line-height:1;font-weight:700;font-size:16px}
+.stop{height:13px;width:13px;border-radius:50%;background:#e9eee9;border:3px solid var(--sea);display:inline-block;box-shadow:0 0 0 2px #e9eee9}
+.link{display:flex;align-items:center;width:65px;height:3px;background:var(--sea);justify-content:space-between}
+.small,.context{font-size:13px;color:var(--muted)}
+.controls{gap:28px;margin:14px 0 18px}
+.control{flex:1;min-width:0}
+label,.control>span{font-weight:650;font-size:14px}
+output{font:700 20px var(--mono);color:var(--sea)}
+input[type=range]{display:block;width:100%;accent-color:var(--sea);margin:12px 0 6px;cursor:pointer}
+.group{padding:3px;background:#d9e3de;border-radius:9px;gap:3px;margin-top:7px}
+.group button{flex:1;white-space:nowrap;border-color:transparent;font-size:13px;padding:6px 8px;border-radius:6px}
+.group button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0d2a3a25}
+#reset{border:0;font-weight:600;font-size:13px;color:var(--sea);text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+.tickets{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ticket{min-width:0;background:var(--paper);border-radius:15px;padding:17px 22px;border:1px solid #c6d2cd}
+.ticket.live{background:#fff;border:2px solid var(--sea);padding:16px 21px}
+.tag{gap:6px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.035em}
+.dot{display:inline-block;border-radius:100%;width:8px;height:8px;background:currentColor}
+.live .tag,.good{color:var(--sea)}
+.old{color:#6a706e}
+.bad{color:var(--red)}
+.time{font:700 clamp(44px,5.2vw,66px)/1.25 var(--mono);letter-spacing:-.075em}
+.trip{font:700 20px var(--mono);background:var(--ink);color:#fff;padding:6px 13px;border-radius:8px}
+.live .trip{background:var(--sea)}
+.note{border-top:1px dashed #b8c4c2;padding-top:10px;margin-top:12px;font-size:14px;font-weight:600;min-height:50px}
+h2{font-size:19px;letter-spacing:-.02em}
+.tablebox{border-radius:13px;background:#fff;margin-top:12px;border:1px solid var(--line);overflow:hidden}
+.tabletitle{margin:24px 0 6px;gap:10px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th{font-size:12px;background:var(--ink);color:white;font-weight:600}
+th,td{padding:9px 15px}
+td{border-bottom:1px solid #e4ebe6}
+td:nth-child(-n+3){font:600 14px var(--mono)}
+tr:last-child td{border-bottom:none}
+tr.chosen td{background:#ddf5eb;color:#075240;font-weight:700}
+tr.off td:first-child{text-decoration:line-through;text-decoration-thickness:2px;color:var(--red)}
+summary{cursor:pointer;padding:17px 0;font-weight:650}
+details{border-bottom:1px solid #b9c8c4}
+pre{margin:10px 0;background:#112c40;color:#d6f6ef;font:13px/1.55 var(--mono);padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px}
+footer{padding-top:16px}
+@media(max-width:780px){.controls{flex-wrap:wrap;gap:14px}.control{min-width:40%}.hero{grid-template-columns:1fr}.hero-copy{padding:22px 20px 130px}.city{max-width:280px;height:140px;inset:auto 0 0 auto}.ticket,.ticket.live{padding:14px}.ticket>.row:first-child{flex-wrap:wrap;gap:6px}.tickets{gap:10px}main{padding:15px}.time{font-size:43px}.trip{font-size:16px;padding:5px 8px}.rail{flex-wrap:wrap}td,th{padding:8px 8px}.tabletitle{margin-top:20px}}
+@media(max-width:540px){.tickets{grid-template-columns:1fr}.hero-copy{padding-bottom:105px}.city{height:116px;width:250px}.control:nth-child(3){min-width:78%}.station{font-size:15px}.note{min-height:0}.small,.context{font-size:12px}.tablebox{overflow:auto}td,th{font-size:12px!important;padding:7px 6px}td:nth-child(2){max-width:84px}.time{font-size:49px}h1{font-size:32px}.ticket .row{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="identity"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11H20M12 2V11M8 18L5 22M16 18L19 22M8 14.5H8.2M16 14.5H16.2"/></g></svg>Last Train Lab</div>
+  <button id="lang">中文</button>
+</header>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow" id="label"></div><h1 id="headline"></h1>
+    <p id="intro"></p>
+  </div>
+  <svg viewBox="0 0 440 206" class="city" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <circle cx="337" cy="63" r="44" fill="#ffcb63"/>
+    <path d="M40 146V104H65V81H95V140H122V56H147V80H160V136H180V94H222V119H240V65H270V105H292V88H308V76H324V123H335V96H354V64H367V89H385V107H404V43H427V91H440V206H40Z" fill="#20465a"/>
+    <g fill="#9de1d2"><circle cx="56" cy="38" r="1.8"/><circle cx="96" cy="20" r="1.7"/><circle cx="212" cy="38" r="2"/><circle cx="250" cy="13" r="1.7"/><circle cx="393" cy="28" r="1.8"/></g>
+    <path stroke="#77979c" stroke-width="4" stroke-dasharray="5 5" d="M129 63V98M137 63V98M249 73V99M256 73V99M414 51V82M422 51V82"/>
+    <path d="M14 169H440M118 169V206M292 169V206M420 169V206" stroke="#366879" stroke-width="10"/>
+    <path d="M45 157H440" stroke="#b3d6ce" stroke-width="3"/>
+    <g fill="#071e2a"><circle cx="125" cy="149" r="8"/><circle cx="251" cy="149" r="8"/><circle cx="309" cy="149" r="8"/><circle cx="401" cy="149" r="8"/></g>
+    <path d="M84 134Q116 99 149 99H440V149H94Q70 149 84 134" fill="#f5f3e7"/>
+    <path d="M96 125Q121 105 146 105H166V125ZM176 105H217V125H176ZM226 105H258V125H226ZM273 105H315V125H273ZM349 105H390V125H349ZM399 105H440V125H399Z" fill="#135263"/>
+    <path d="M81 136H440V146H85Z" fill="#11b599"/>
+    <path d="M90 132H111L102 140H82Z" fill="#ffcb63"/>
+    <path d="M90 135L12 150" stroke="#ffdc9c" stroke-width="2" opacity=".7"/>
+    <path d="M327 105V146M336 105V146M266 101V148" stroke="#799b9e" stroke-width="3"/>
+  </svg>
+</section>
+<div class="rail">
+  <div class="station"><span id="from"></span><span class="link"><i class="stop"></i><i class="stop"></i></span><span id="to"></span></div>
+  <span id="window" class="context"></span>
+</div>
+<div class="controls">
+  <div class="control">
+    <div class="row"><label for="arrival" id="aLabel"></label><output for="arrival" id="aOut"></output></div>
+    <input type="range" id="arrival" value="2" min="0" max="30">
+  </div>
+  <div class="control">
+    <div class="row"><label for="cutoff" id="cLabel"></label><output for="cutoff" id="cOut"></output></div>
+    <input type="range" id="cutoff" value="30" min="0" max="30">
+  </div>
+  <div class="control"><span id="mode"></span><div class="group" role="group" aria-labelledby="mode">
+    <button id="walk" aria-pressed="true"></button><button id="stepFree" aria-pressed="false"></button>
+  </div></div>
+  <button id="reset"></button>
+</div>
+<section class="tickets" aria-live="polite" aria-atomic="true">
+  <article class="ticket">
+    <div class="row"><span class="tag old"><i class="dot"></i><span id="oldLabel"></span></span><span class="small" id="oldStamp"></span></div>
+    <div class="row"><div class="time" id="oldTime"></div><div class="trip" id="oldTrip"></div></div>
+    <p class="small" id="oldDay"></p><p class="note" id="oldNote"></p>
+  </article>
+  <article class="ticket live">
+    <div class="row"><span class="tag good"><i class="dot"></i><span id="newLabel"></span></span><span class="small" id="newStamp"></span></div>
+    <div class="row"><div class="time" id="newTime"></div><div class="trip" id="newTrip"></div></div>
+    <p class="small" id="newDay"></p><p class="note good" id="newNote"></p>
+  </article>
+</section>
+<div class="row tabletitle"><h2 id="trips"></h2><p class="small" id="walkTime"></p></div>
+<div class="tablebox"><table aria-labelledby="trips"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary id="proofTitle"></summary><p id="proofIntro"></p><pre id="proof"></pre></details>
+<details><summary id="sourceTitle"></summary><pre id="source"></pre></details>
+<footer class="small" id="credit"></footer>
+</main>
+<!-- BEGIN GENERATED -->
+<script>
+// All civil times here use the same fixed zone. UTC is just a coordinate
+// system for calendar arithmetic. Never parse a host-local date or use now().
+const DAY = 1440
+const DAY_MS = DAY * 60_000
+const schema = ['Edition', 'Issued', 'From', 'Through', 'Walk', 'StepFree', 'Withdraw']
+const allowed = (value, list, label) => {
+  if (!list.includes(value)) throw new Error(`Unknown ${label}: ${value}`)
+  return value
+}
+function dayMinutes(date) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw new Error('Bad service day')
+  const d = new Date(date + 'T00:00:00Z')
+  if (!Number.isFinite(d.valueOf()) || d.toISOString().slice(0, 10) !== date) {
+    throw new Error('Invalid calendar date')
+  }
+  return Math.floor(d.valueOf() / DAY_MS) * DAY
+}
+function serviceMinute(date, clock) {
+  if (!/^(?:[0-3]\d|4[0-7]):[0-5]\d$/.test(clock)) throw new Error('Bad service clock')
+  return dayMinutes(date) + Number(clock.slice(0, 2)) * 60 + Number(clock.slice(-2))
+}
+function civilMinute(value) {
+  if (!/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+    throw new Error('Use a local civil time YYYY-MM-DDTHH:mm')
+  }
+  return serviceMinute(value.slice(0, 10), value.slice(-5))
+}
+function civilText(minute) {
+  if (!Number.isSafeInteger(minute)) throw new Error('Expected whole minutes')
+  return new Date(minute * 60_000).toISOString().slice(0, 16)
+}
+function walkMinutes(raw) {
+  if (!/^(?:[1-9]|[1-5]\d|60)$/.test(raw)) throw new Error('Bad walking time')
+  return Number(raw)
+}
+const header = '| Trip | Service day | Clock | Origin | End | Access | Run |'
+const divider = '| --- | --- | --- | --- | --- | --- | --- |'
+function parseBoard(text) {
+  const lines = text.replaceAll('\r\n', '\n').split('\n')
+  if (lines.join('\n').trimEnd().split('\n').at(-1) !== 'END OF BULLETIN · 公告结束') {
+    throw new Error('Incomplete bulletin')
+  }
+  const fields = Object.create(null)
+  for (const line of lines) {
+    const item = /^([A-Za-z]+) = (\S+)$/.exec(line)
+    if (!item) continue
+    const [, name, value] = item
+    if (!schema.includes(name) || name in fields) throw new Error('Unexpected field ' + name)
+    fields[name] = value
+  }
+  for (const key of schema) if (!(key in fields)) throw new Error('Missing ' + key)
+  const edition = allowed(fields.Edition, ['posted', 'revised'], 'edition')
+  const issued = civilMinute(fields.Issued)
+  const from = civilMinute(fields.From)
+  const through = civilMinute(fields.Through)
+  const walk = walkMinutes(fields.Walk)
+  const stepFree = walkMinutes(fields.StepFree)
+  if (through < from || through - from > DAY || stepFree < walk) throw new Error('Invalid window or walking times')
+  const start = lines.indexOf(header)
+  if (start < 0 || lines[start + 1] !== divider) throw new Error('Missing timetable header')
+  const trips = []
+  const ids = new Set()
+  let cursor = start + 2
+  for (; cursor < lines.length && lines[cursor].trim() !== ''; cursor++) {
+    const line = lines[cursor]
+    if (!line.startsWith('|') || !line.endsWith('|')) throw new Error('Malformed trip row')
+    const cells = line.slice(1, -1).split('|').map(x => x.trim())
+    if (cells.length !== 7) throw new Error('Wrong column count')
+    const [id, day, clock, origin, end, access, run] = cells
+    if (!/^[A-Z][0-9]{1,3}$/.test(id) || ids.has(id)) throw new Error('Invalid or duplicate trip ' + id)
+    ids.add(id)
+    allowed(origin + '-' + end, ['JUN-BCN', 'BCN-JUN'], 'direction')
+    allowed(access, ['steps', 'level'], 'access')
+    allowed(run, ['runs', 'extra', 'holiday-off', 'cancelled'], 'service')
+    trips.push({ id, day, clock, origin, end, access, run, minute: serviceMinute(day, clock) })
+  }
+  if (!trips.length || lines.slice(cursor).some(x => x.trim().startsWith('|'))) {
+    throw new Error('Empty or split timetable')
+  }
+  if (fields.Withdraw !== 'none') {
+    const withdrawn = trips.find(t => t.id === fields.Withdraw)
+    if (!withdrawn || !['runs', 'extra'].includes(withdrawn.run)) throw new Error('Unknown or inactive withdrawal')
+    withdrawn.run = 'cancelled'
+  }
+  return { edition, issued, from, through, walk, stepFree, trips }
+}
+
+// The catalog is an explicit input and may be newer than the receipt.
+function activeBoard(boards, asOf) {
+  const cutoff = civilMinute(asOf)
+  const unique = new Set(boards.map(b => b.issued))
+  if (boards.length !== unique.size) throw new Error('Conflicting issue times')
+  const current = boards.filter(b => b.issued <= cutoff).sort((a, b) => b.issued - a.issued)[0]
+  if (!current) throw new Error('No edition available at this time')
+  return current
+}
+
+function route(board, { arrival, by, profile }) {
+  allowed(profile, ['walk', 'stepFree'], 'transfer profile')
+  const arrive = civilMinute(arrival)
+  const end = civilMinute(by)
+  if (arrive < board.from || end > board.through || end < arrive) throw new Error('Outside covered interval')
+  const ready = arrive + board[profile]
+  const rows = board.trips.map(t => {
+    const reasons = []
+    if (t.origin !== 'JUN' || t.end !== 'BCN') reasons.push('reverse')
+    if (!['runs', 'extra'].includes(t.run)) reasons.push(t.run)
+    if (profile === 'stepFree' && t.access !== 'level') reasons.push('steps')
+    if (t.minute < ready) reasons.push('early')
+    if (t.minute > end) reasons.push('late')
+    return { ...t, reasons, slack: t.minute - ready }
+  }).sort((a, b) => a.minute - b.minute || (a.id < b.id ? -1 : 1))
+  const choices = rows.filter(t => t.reasons.length === 0)
+  const latest = choices.find(t => t.minute === choices.at(-1)?.minute)
+  const answer = {
+    edition: board.edition, issued: civilText(board.issued), arrival, by, profile,
+    ready: civilText(ready), kind: latest ? 'depart' : 'none-in-window',
+    trip: latest?.id ?? null, serviceDay: latest?.day ?? null,
+    departure: latest ? civilText(latest.minute) : null
+  }
+  return { answer, rows }
+}
+
+// This only checks a structured claim against this small timetable model.
+// The actual Knolo receipt is verified separately by the official CLI.
+function checkClaim(boards, asOf, request, evidenceBoard, claim) {
+  const active = activeBoard(boards, asOf)
+  if (active.edition !== evidenceBoard.edition || active.issued !== evidenceBoard.issued) {
+    return { ok: false, reason: 'inapplicable-edition' }
+  }
+  const canonical = route(active, request).answer
+  const different = Object.keys(canonical).filter(k => !Object.hasOwn(claim, k) || claim[k] !== canonical[k])
+  if (Object.keys(claim).length !== Object.keys(canonical).length) different.push('shape')
+  if (different.length) return { ok: false, reason: 'answer-mismatch', different }
+  return { ok: true, reason: 'matches-fixture' }
+}
+
+const request = {
+  arrival: '2030-01-01T00:02', by: '2030-01-01T00:30', profile: 'walk'
+}
+const before = '2029-12-31T23:49'
+const after = '2029-12-31T23:50'
+const cards = {
+  "posted": {
+    "text": "# Lantern Line · Juniper to Beacon · 杜松站 至 灯塔站\n\nFictional exercise, fixed local time UTC+08:00. No live service.\n虚构线路，统一用东八区本地时间。请勿用于真实出行。\n\nEdition = posted\nIssued = 2029-12-30T18:00\nFrom = 2030-01-01T00:00\nThrough = 2030-01-01T00:30\nWalk = 6\nStepFree = 9\n\nNew Year's Eve overnight departures. 元旦零点后的末班车。\nJUN = Juniper / 杜松站. BCN = Beacon / 灯塔站.\nThese are scheduled trips. Read the last bulletin before answering. Hours of 24 or more roll into the following civil day.\n下表为计划班次，请先读完文末公告。24 点及以后的车次在次日凌晨发车。\n\n| Trip | Service day | Clock | Origin | End | Access | Run |\n| --- | --- | --- | --- | --- | --- | --- |\n| Q4 | 2029-12-31 | 24:04 | JUN | BCN | level | runs |\n| E5 | 2030-01-01 | 00:07 | JUN | BCN | level | extra |\n| Q7 | 2029-12-31 | 24:08 | JUN | BCN | level | runs |\n| Q9 | 2029-12-31 | 24:21 | JUN | BCN | level | runs |\n| H6 | 2030-01-01 | 00:28 | JUN | BCN | level | holiday-off |\n| B8 | 2030-01-01 | 00:29 | BCN | JUN | level | runs |\n| S2 | 2029-12-31 | 24:08 | JUN | BCN | steps | runs |\n| L2 | 2030-01-01 | 00:32 | JUN | BCN | steps | runs |\n\nLAST CALL · Find the latest feasible departure from JUN to BCN by the inclusive cutoff.\nUse only runs and extra. Omit holiday-off and cancelled. Respect direction.\nAllow Walk minutes for an ordinary transfer or StepFree minutes for a step-free one.\nA step-free transfer needs level access. Boarding exactly at the threshold is allowed. Break ties by ascending trip ID.\nNo match means no feasible departure within the stated interval. Later service is outside the question.\nSelect the most recent edition issued by the information cutoff before giving advice.\n\n从杜松站去灯塔站，找出截止时刻以内能赶上的最晚一班，含截止时刻。\n节日停开和临时取消的车次不可选，加班车可选。普通换乘需 6 分钟，无台阶换乘需 9 分钟且仅限 level 车次。\n正好走到可以上车。同时发车选班号字典序靠前的。区间内无车不代表全夜停运。以提问时已发布的最新版本为准。\n\nFINAL BULLETIN · 临时运营公告\nThis line overrides the scheduled trips above. 本条优先于原班表。\nWithdraw = none\nNo additional cancellations. 暂无临时取消。\nEND OF BULLETIN · 公告结束\n",
+    "audit": {
+      "en": {
+        "verify": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_ae3941a4072344cb9dbc14e4",
+          "byteSha256": "6b5a090327f707d3102eca2ff2c743923007df45adc3d08b3f9af7f58760a3e0",
+          "stateRoot": "sha256-52a4c54d0578928de35864d69d39fd7efa9ca7aae091711a6d3ef67fa97a0321",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        },
+        "cite": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-f6aaec0e8bb307aa598ef4a49cdd50c09eb9234d5ebf90840bc8f339a4883086",
+          "pack": {
+            "byteSha256": "6b5a090327f707d3102eca2ff2c743923007df45adc3d08b3f9af7f58760a3e0",
+            "stateRoot": "sha256-52a4c54d0578928de35864d69d39fd7efa9ca7aae091711a6d3ef67fa97a0321"
+          }
+        }
+      },
+      "zh": {
+        "verify": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_feba82a9a9eb48859072fa2f",
+          "byteSha256": "6b5a090327f707d3102eca2ff2c743923007df45adc3d08b3f9af7f58760a3e0",
+          "stateRoot": "sha256-52a4c54d0578928de35864d69d39fd7efa9ca7aae091711a6d3ef67fa97a0321",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        },
+        "cite": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-4f0484ea5cb6b4d7afd43d3d5c140cbac16b9fe84f927546496cfa5bbd2271ea",
+          "pack": {
+            "byteSha256": "6b5a090327f707d3102eca2ff2c743923007df45adc3d08b3f9af7f58760a3e0",
+            "stateRoot": "sha256-52a4c54d0578928de35864d69d39fd7efa9ca7aae091711a6d3ef67fa97a0321"
+          }
+        }
+      }
+    }
+  },
+  "revised": {
+    "text": "# Lantern Line · Juniper to Beacon · 杜松站 至 灯塔站\n\nFictional exercise, fixed local time UTC+08:00. No live service.\n虚构线路，统一用东八区本地时间。请勿用于真实出行。\n\nEdition = revised\nIssued = 2029-12-31T23:50\nFrom = 2030-01-01T00:00\nThrough = 2030-01-01T00:30\nWalk = 6\nStepFree = 9\n\nNew Year's Eve overnight departures. 元旦零点后的末班车。\nJUN = Juniper / 杜松站. BCN = Beacon / 灯塔站.\nThese are scheduled trips. Read the last bulletin before answering. Hours of 24 or more roll into the following civil day.\n下表为计划班次，请先读完文末公告。24 点及以后的车次在次日凌晨发车。\n\n| Trip | Service day | Clock | Origin | End | Access | Run |\n| --- | --- | --- | --- | --- | --- | --- |\n| Q4 | 2029-12-31 | 24:04 | JUN | BCN | level | runs |\n| E5 | 2030-01-01 | 00:07 | JUN | BCN | level | extra |\n| Q7 | 2029-12-31 | 24:08 | JUN | BCN | level | runs |\n| Q9 | 2029-12-31 | 24:21 | JUN | BCN | level | runs |\n| H6 | 2030-01-01 | 00:28 | JUN | BCN | level | holiday-off |\n| B8 | 2030-01-01 | 00:29 | BCN | JUN | level | runs |\n| S2 | 2029-12-31 | 24:08 | JUN | BCN | steps | runs |\n| L2 | 2030-01-01 | 00:32 | JUN | BCN | steps | runs |\n\nLAST CALL · Find the latest feasible departure from JUN to BCN by the inclusive cutoff.\nUse only runs and extra. Omit holiday-off and cancelled. Respect direction.\nAllow Walk minutes for an ordinary transfer or StepFree minutes for a step-free one.\nA step-free transfer needs level access. Boarding exactly at the threshold is allowed. Break ties by ascending trip ID.\nNo match means no feasible departure within the stated interval. Later service is outside the question.\nSelect the most recent edition issued by the information cutoff before giving advice.\n\n从杜松站去灯塔站，找出截止时刻以内能赶上的最晚一班，含截止时刻。\n节日停开和临时取消的车次不可选，加班车可选。普通换乘需 6 分钟，无台阶换乘需 9 分钟且仅限 level 车次。\n正好走到可以上车。同时发车选班号字典序靠前的。区间内无车不代表全夜停运。以提问时已发布的最新版本为准。\n\nFINAL BULLETIN · 临时运营公告\nThis line overrides the scheduled trips above. 本条优先于原班表。\nWithdraw = Q9\nTrip Q9 is cancelled for this service day. 本营业日 Q9 临时停运。\nEND OF BULLETIN · 公告结束\n",
+    "audit": {
+      "en": {
+        "verify": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_ff9a0022beca4a9d8ddf5a8a",
+          "byteSha256": "0fe15b12b51b326bfded6f7ac3a7114114ce74375d0611190f603e5649042e62",
+          "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        },
+        "cite": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-6ab86ea8b4eec19477d4677449e1a637a3a03ac92abb80e9693e32f13d195d2e",
+          "pack": {
+            "byteSha256": "0fe15b12b51b326bfded6f7ac3a7114114ce74375d0611190f603e5649042e62",
+            "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae"
+          }
+        }
+      },
+      "zh": {
+        "verify": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_68c2c4720da04ff083b082dc",
+          "byteSha256": "0fe15b12b51b326bfded6f7ac3a7114114ce74375d0611190f603e5649042e62",
+          "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        },
+        "cite": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-481caac676e175224ef03ed211b322e5cef3eda291eefb0fda6e16f13d368b3c",
+          "pack": {
+            "byteSha256": "0fe15b12b51b326bfded6f7ac3a7114114ce74375d0611190f603e5649042e62",
+            "stateRoot": "sha256-98ef4de08f820330dbfc31802c8a34839517bd0078be3f1b6a74ab93980371ae"
+          }
+        }
+      }
+    }
+  }
+}
+</script>
+<!-- END GENERATED -->
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const put = (id, label) => { el(id).textContent = label }
+const local = minute => '2030-01-01T00:' + String(minute).padStart(2, '0')
+const boards = Object.values(cards).map(item => parseBoard(item.text))
+let chinese = navigator.language.toLowerCase().startsWith('zh')
+let step = false
+const pick = (en, zh) => chinese ? zh : en
+const timePart = time => time.slice(-5)
+function staticText(){
+  document.documentElement.lang = pick('en', 'zh-CN')
+  put('lang', pick('中文', 'English'))
+  put('label',pick('Knolo · Offline timetable experiment','Knolo · 离线查车实验'))
+  put('headline',pick('Can you catch the last train?', '还赶得上末班车吗？'))
+  put('intro',pick('At 23:50 a bulletin cancels Q9. Both searches still pass their receipt checks. Move your arrival time to see which train you can board.', '23:50 的公告取消了 Q9。新旧版检索凭据都能通过校验。拖动到站时间，看看你还能赶上哪一班。'))
+  put('from',pick('Juniper', '杜松站'))
+  put('to',pick('Beacon', '灯塔站'))
+  put('window',pick('Fictional line · 1 Jan 2030 · UTC+8','虚构线路 · 2030 年 1 月 1 日 · 东八区'))
+  put('aLabel',pick('Arrive at Juniper','到达杜松站'))
+  put('cLabel',pick('Depart by','最晚发车'))
+  put('mode',pick('Transfer','换乘方式'))
+  put('walk',pick('Walk · 6 min','普通 · 6 分钟'))
+  put('stepFree',pick('Step-free · 9 min','无台阶 · 9 分钟'))
+  put('reset',pick('Reset', '重置'))
+  put('oldLabel',pick('Superseded','旧版'))
+  put('newLabel',pick('After cancellation','临时停运后'))
+  put('trips',pick('Revised departures', '新版逐车核对'))
+  put('proofTitle',pick('What do the receipts verify?', '这些检索凭据能证明什么？'))
+  put('proofIntro',pick('Saved CLI results for a search of the two station names. They cover retrieval. The trip decision is calculated here from the full boards. To replay the receipts in the repository run node src/verify.mjs.', '下方是两个站名的检索校验记录。班次选择由本页根据完整时刻表另行计算。在仓库中运行 node src/verify.mjs 可以复验原始凭据。'))
+  put('sourceTitle',pick('Read the full revised board and final bulletin','阅读新版时刻表和末尾的公告'))
+  put('source',cards.revised.text)
+  put('credit',pick('Synthetic data · No live service · Ties go to the first trip ID in alphabetical order.','全为虚构数据，请勿用于真实出行。同时发车时按班号字典序选择。'))
+  el('columns').replaceChildren()
+  const headings = pick(['Trip','Service day','Local time','Result'], ['班号','营业日','发车时刻','筛选结果'])
+  for(const name of headings) cell(el('columns'), name, 'th')
+  const lang=pick('en','zh')
+  put('proof',Object.entries(cards).map(([edition,item])=>{
+    const {verify,cite}=item.audit[lang]
+    return [edition.toUpperCase(), 'knolo receipt verify  →  '+verify.integrity+' / '+verify.decision, 'knolo receipt cite    →  '+cite.version, verify.receiptId, 'Image   '+verify.byteSha256,'Root    '+verify.stateRoot, 'Bundle  '+cite.bundleSha256].join('\n')
+  }).join('\n\n'))
+}
+function cell(row,value,tag='td'){
+  const entry = document.createElement(tag)
+  entry.textContent = value
+  row.append(entry)
+}
+function render(){
+  const input = {arrival:local(el('arrival').value),by:local(el('cutoff').value),profile:step?'stepFree':'walk'}
+  el('stepFree').setAttribute('aria-pressed',String(step))
+  el('walk').setAttribute('aria-pressed',String(!step))
+  for (const [id, out, value] of [['arrival','aOut',input.arrival],['cutoff','cOut',input.by]]) {
+    put(out,timePart(value))
+    el(id).setAttribute('aria-valuetext',timePart(value))
+  }
+  const plans = boards.map(board=>route(board,input))
+  for (let i=0;i<2;i++) {
+    const id=i?'new':'old'
+    const {answer:r,rows}=plans[i]
+    const t=rows.find(t=>t.id===r.trip)
+    put(id+'Stamp', r.issued.replace('T',' '))
+    put(id+'Trip', r.trip || pick('None','无车'))
+    put(id+'Time', t?timePart(r.departure):'--:--')
+    put(id+'Day', t?pick('Service day ','营业日 ')+r.serviceDay+' · '+t.clock:pick('No feasible departure in this window','查询区间内无可搭乘班次'))
+    const delta=t?t.slack:0
+    const reason=!t ? pick('Try an earlier arrival or a later cutoff.', '可尝试提前到站或延后截止时间。')
+       : delta===0 ? pick('Exactly on time. One minute later misses this train.', '正好赶上。再晚 1 分钟就错过这趟车。')
+       : pick(delta+' min to spare after the transfer.', '换乘后还剩 '+delta+' 分钟。')
+    put(id+'Note',!i&&r.trip==='Q9'?pick('Q9 was later cancelled. The old search still replays.', 'Q9 已被新公告取消。旧检索依然能通过复验。'):reason)
+  }
+  const {answer,rows}=plans[1]
+  put('walkTime',pick('At the gate by ','走到站台时刻 ')+timePart(answer.ready))
+  const why = pick(
+    {reverse:'Opposite direction',cancelled:'Cancelled','holiday-off':'Holiday suspension',steps:'Steps required',early:'Too early',late:'Past cutoff'},
+    {reverse:'反方向',cancelled:'临时取消','holiday-off':'节日停开',steps:'有台阶',early:'换乘来不及',late:'晚于截止时间'})
+  el('rows').replaceChildren()
+  for (const t of rows) {
+    const chosen=t.id===answer.trip
+    const row=document.createElement('tr')
+    if (chosen) row.className='chosen'
+    if (t.run==='cancelled') row.className='off'
+    cell(row,t.id)
+    cell(row,t.day)
+    cell(row,timePart(civilText(t.minute)))
+    const label = t.reasons.length?t.reasons.map(x=>why[x]).join(' · '):chosen
+      ?pick('Last feasible train','已选 · 最晚可搭乘')
+      :t.minute===civilMinute(answer.departure)?pick('Same time, later ID','同一时刻，班号靠后'):pick('Also feasible','也可搭乘')
+    cell(row,label)
+    el('rows').append(row)
+  }
+}
+el('lang').onclick=()=>{chinese=!chinese;staticText();render()}
+el('reset').onclick=()=>{el('arrival').value=2;el('cutoff').value=30;step=false;render()}
+el('walk').onclick=()=>{step=false;render()}
+el('stepFree').onclick=()=>{step=true;render()}
+el('arrival').oninput=()=>{
+  if (+el('arrival').value>+el('cutoff').value) el('cutoff').value=el('arrival').value
+  render()
+}
+el('cutoff').oninput=()=>{
+  if (+el('cutoff').value<+el('arrival').value) el('arrival').value=el('cutoff').value
+  render()
+}
+staticText()
+render()
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "objectId": "sha256-7809ec7bfcad672da3dc66b78fec89e9432dbed34e63832fb2304da222cf731a",
+  "pageBytes": [
+    1600,
+    835
+  ],
+  "answer": {
+    "edition": "posted",
+    "issued": "2029-12-30T18:00",
+    "arrival": "2030-01-01T00:02",
+    "by": "2030-01-01T00:30",
+    "profile": "walk",
+    "ready": "2030-01-01T00:08",
+    "kind": "depart",
+    "trip": "Q9",
+    "serviceDay": "2029-12-31",
+    "departure": "2030-01-01T00:21"
+  }
+}

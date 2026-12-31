@@ -1,0 +1,22 @@
+{
+  "name": "last-train-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline bilingual service-day lab with paired, replayable Knolo receipts and a timetable oracle.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node src/build.mjs",
+    "verify": "node src/verify.mjs"
+  },
+  "devDependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/mcp": "0.2.4"
+  }
+}

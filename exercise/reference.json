@@ -1,0 +1,58 @@
+[
+  {
+    "id": "first",
+    "bundleSha256": "sha256-f6aaec0e8bb307aa598ef4a49cdd50c09eb9234d5ebf90840bc8f339a4883086",
+    "trip": "Q9",
+    "serviceDay": "2029-12-31",
+    "departure": "2030-01-01T00:21"
+  },
+  {
+    "id": "change",
+    "bundleSha256": "sha256-6ab86ea8b4eec19477d4677449e1a637a3a03ac92abb80e9693e32f13d195d2e",
+    "trip": "Q7",
+    "serviceDay": "2029-12-31",
+    "departure": "2030-01-01T00:08"
+  },
+  {
+    "id": "mirror",
+    "bundleSha256": "sha256-481caac676e175224ef03ed211b322e5cef3eda291eefb0fda6e16f13d368b3c",
+    "trip": "Q7",
+    "serviceDay": "2029-12-31",
+    "departure": "2030-01-01T00:08"
+  },
+  {
+    "id": "access",
+    "bundleSha256": "sha256-481caac676e175224ef03ed211b322e5cef3eda291eefb0fda6e16f13d368b3c",
+    "trip": null,
+    "serviceDay": null,
+    "departure": null
+  },
+  {
+    "id": "extra",
+    "bundleSha256": "sha256-6ab86ea8b4eec19477d4677449e1a637a3a03ac92abb80e9693e32f13d195d2e",
+    "trip": "E5",
+    "serviceDay": "2030-01-01",
+    "departure": "2030-01-01T00:07"
+  },
+  {
+    "id": "late",
+    "bundleSha256": "sha256-6ab86ea8b4eec19477d4677449e1a637a3a03ac92abb80e9693e32f13d195d2e",
+    "trip": null,
+    "serviceDay": null,
+    "departure": null
+  },
+  {
+    "id": "equal",
+    "bundleSha256": "sha256-4f0484ea5cb6b4d7afd43d3d5c140cbac16b9fe84f927546496cfa5bbd2271ea",
+    "trip": "Q7",
+    "serviceDay": "2029-12-31",
+    "departure": "2030-01-01T00:08"
+  },
+  {
+    "id": "walk",
+    "bundleSha256": "sha256-4f0484ea5cb6b4d7afd43d3d5c140cbac16b9fe84f927546496cfa5bbd2271ea",
+    "trip": "Q9",
+    "serviceDay": "2029-12-31",
+    "departure": "2030-01-01T00:21"
+  }
+]
