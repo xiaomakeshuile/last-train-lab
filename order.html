@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Last Train Lab · Evidence order</title>
+<style>
+:root{--ink:#102f37;--dim:#52676a;--frost:#eef2ed;--paper:#fffefa;--sea:#006856;--mint:#8ee6cc;--line:#cfdbd6;--red:#983b26;--amber:#ffca65;--mono:'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--frost);color:var(--ink);font:16px/1.45 'Segoe UI','Microsoft YaHei',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1152px;margin:auto;padding:0 32px 38px}
+header,.line,.group,.brand,.toolset,.pills,.badge{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between}
+header{height:68px}
+.brand{font-weight:760;font-size:18px;letter-spacing:-.5px}
+.brand svg{color:var(--sea)}
+button,select,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid #b3c7c1;border-radius:7px}
+button,select,summary{cursor:pointer}
+button,select{font-size:14px;font-weight:640;padding:9px 13px;min-height:39px}
+button:hover,select:hover{background:#e3f4ea}
+:focus-visible{outline:3px solid #dd781a;outline-offset:3px}
+button.primary{background:var(--sea);border-color:var(--sea);color:white}
+button.primary:hover{background:#124c46}
+button.light{color:var(--ink);border-color:transparent;background:var(--mint)}
+button.light:hover{background:white}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.7vw,43px);line-height:1.14;letter-spacing:-1.55px;margin-bottom:12px;font-weight:700}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.45px}
+h3{font-size:16px}
+[lang=zh] h1,[lang=zh] h2{letter-spacing:0}
+small,.note{color:var(--dim);font-size:13px;line-height:1.5}
+small{display:block}
+.hero{color:var(--paper);background:var(--ink);border-radius:15px;display:grid;grid-template-columns:minmax(0,1.23fr) minmax(300px,.77fr);padding:28px 32px;gap:35px;align-items:center}
+.hero p{color:#d5e6e1;max-width:565px;font-size:15px}
+.hero .tag{color:var(--mint);margin-bottom:12px}
+.tag{font:700 12px/1.3 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.track{display:grid;grid-template-columns:auto 1fr 76px 1fr;align-items:center;gap:8px;font:600 15px/1.16 var(--mono)}
+.track .badge{justify-content:center;color:var(--ink);background:#fffefa;border-radius:7px;width:29px;height:29px;font-size:17px}
+.track svg{width:100%;grid-row:1/3;grid-column:3;align-self:stretch;height:68px;margin:auto}
+.station{display:flex;align-items:center;gap:7px;justify-content:center;white-space:pre-line;line-height:1.25}
+.station::before{content:'';background:var(--amber);width:9px;height:9px;flex:none;border-radius:99px}
+.station.new::before{background:var(--mint)}
+.toolset{margin-top:17px;flex-wrap:wrap}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.tools select{width:100%;min-width:0}
+.tools label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:650;white-space:nowrap;min-width:0}
+.details{border:1px solid var(--line);background:var(--paper);border-radius:10px;margin-top:14px}
+summary{padding:14px 18px;font-size:15px;font-weight:650}
+.box{padding:2px 18px 17px}
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:13px 0}
+.ins label{font-size:13px;font-weight:700}
+textarea{display:block;font:13px/1.5 var(--mono);width:100%;min-height:100px;padding:9px;margin-top:6px;resize:vertical;background:#f8faf7}
+#problem{font-size:14px;color:var(--red);font-weight:640}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat{padding:14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.stat strong{display:block;font:650 30px/1.1 var(--mono);letter-spacing:-1.5px;margin:6px 0 0}
+.stat strong span{font-size:17px;color:var(--dim);letter-spacing:0}
+.stat:first-child{background:#d8eee5;border-color:#b7dbcc}
+.stat:first-child strong{color:var(--sea)}
+.visual{display:grid;grid-template-columns:1.18fr 1fr;gap:14px;align-items:start}
+.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.pad{padding:20px 22px}
+.card .note{margin-top:6px}
+.head,.entry{width:100%;display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));text-align:center;align-items:center;gap:1px}
+.head{background:#f2f6f1;padding:9px 12px;border-block:1px solid var(--line);font-size:12px;font-weight:650;color:var(--dim)}
+.head span:first-child,.entry .qid{text-align:left;padding-left:8px}
+.entry{padding:8px 12px;border:0;border-bottom:1px solid #e3e9e5;border-radius:0;background:transparent;min-height:42px}
+.entry:last-child{border-bottom:0}
+.entry[aria-pressed=true]{background:#e0f4ea;box-shadow:inset 4px 0 var(--sea)}
+.entry:focus-visible{outline-offset:-3px}
+.qid{font:600 14px var(--mono)}
+.mark{font-size:14px;font-weight:700;font-family:var(--mono);border-radius:5px;padding:2px 0;width:74%;margin:auto}
+.yes{color:var(--sea);background:#dbf2e7}
+.no{color:var(--red);background:#fbe8df}
+.absent{color:#52676a;background:#e5e9e8}
+.case{padding:20px 22px}
+.case .tag{color:var(--sea);margin-bottom:6px}
+.case h2{overflow-wrap:anywhere}
+.story{padding:13px 0;line-height:1.5;font-size:15px}
+.table-wrap{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;font-size:13px}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}
+th{width:29%;font-weight:570;color:var(--dim)}
+td{font:600 13px/1.46 var(--mono)}
+tr:first-child td{font:700 13px 'Segoe UI','Microsoft YaHei',sans-serif}
+td:last-child{color:var(--sea)}
+.tiny{font-size:12px}
+.callout{padding:12px 14px;border-left:3px solid var(--amber);margin-top:14px;background:#f9f4e7;color:#443516;font-size:14px}
+.receipt{margin-top:10px;font-size:12px;overflow-wrap:anywhere;font-family:var(--mono);color:var(--dim)}
+footer{display:flex;align-items:start;gap:14px;justify-content:space-between;padding:16px 1px}
+footer p{max-width:800px}
+footer button{white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:900px){
+  main{padding-inline:18px}
+  .hero{gap:18px;padding:23px;grid-template-columns:1fr 290px}
+  .track{grid-template-columns:auto 1fr 53px 1fr;gap:7px}
+  .stat{padding:13px}
+  .visual{grid-template-columns:1.15fr 1fr}
+  .pad,.case{padding:16px}
+  .head,.entry{padding-inline:6px}
+  .mark{width:85%}
+}
+@media(max-width:760px){
+  .hero,.visual{grid-template-columns:minmax(0,1fr)}
+  .track{max-width:340px;width:100%;justify-self:center;grid-template-columns:auto 1fr 62px 1fr}
+  .strip{grid-template-columns:repeat(2,1fr);gap:8px}
+  .ins{grid-template-columns:1fr}
+  .tools{align-items:stretch;flex-direction:column;gap:6px;margin:14px 0 6px}
+  .tools label{white-space:normal;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  .entry{min-height:44px}
+  .stat strong{font-size:25px}
+  footer{flex-direction:column}
+  .case{scroll-margin-top:12px}
+}
+@media(max-width:430px){
+  main{padding-inline:10px}
+  header{height:58px}.brand{font-size:16px;gap:6px}
+  .hero{padding:19px 16px;gap:15px}
+  .hero p{font-size:14px}
+  .toolset,.group{gap:7px}
+  button,select{padding:8px 10px;font-size:13px}
+  .stat{padding:11px}
+  .head{font-size:11px}
+  .head,.entry{grid-template-columns:1.42fr repeat(4,1fr)}
+  .qid{font-size:12px}
+  .mark{font-size:12px}
+  .head span:first-child,.entry .qid{padding-left:4px}
+  .line.wrap{flex-wrap:wrap}
+  .pad,.case{padding:15px}
+  small{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
+      <path d="M7 10h5q4 0 6 6t5 6h2M7 22h5q4 0 6-6t5-6h2" stroke="#a8ebd3" stroke-width="2.2"/>
+      <g fill="white"><circle cx="7" cy="10" r="2.3"/><circle cx="7" cy="22" r="2.3"/><circle cx="25" cy="10" r="2.3"/><circle cx="25" cy="22" r="2.3"/></g>
+    </svg>
+    <span data-en="Last Train Lab" data-zh="末班车实验室"></span>
+  </div>
+  <button id="lang" lang="zh">中文</button>
+</header>
+<section class="hero">
+  <div>
+    <div class="tag" data-en="JUN → BCN  /  Local evaluation" data-zh="杜松站 → 灯塔站  /  本地评测"></div>
+    <h1 data-en="Does order change the answer?" data-zh="调换顺序，答案会变吗？"></h1>
+    <p data-en="Give an agent the same eight requests in two fresh sessions. The only change is which timetable comes first." data-zh="分别在两个新会话里给助手同样的八道题。两份输入只交换时刻表的顺序。"></p>
+    <div class="toolset">
+      <button class="light" id="getA" data-en="↓  Input A" data-zh="↓  下载输入 A"></button>
+      <button class="light" id="getB" data-en="↓  Input B" data-zh="↓  下载输入 B"></button>
+    </div>
+  </div>
+  <div class="track" role="img" id="routeMap">
+    <span class="badge">A</span><span class="station"></span>
+    <svg viewBox="0 0 100 68" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 15H17C49 15 53 53 83 53H100" stroke="#ffca65" stroke-width="3"/>
+      <path d="M0 53H17C49 53 53 15 83 15H100" stroke="#102f37" stroke-width="11"/>
+      <path d="M0 53H17C49 53 53 15 83 15H100" stroke="#8ee6cc" stroke-width="3"/>
+    </svg>
+    <span class="station new"></span><span class="badge">B</span><span class="station new"></span><span class="station"></span>
+  </div>
+</section>
+<details class="details" id="custom">
+  <summary data-en="Compare your two JSON responses" data-zh="粘贴两份 JSON 回答，查看对照结果"></summary>
+  <div class="box">
+    <p class="note" data-en="Use the same model and settings. Paste one JSON array per box, without Markdown fences. Each box accepts up to 65,536 characters. Everything stays on this device." data-zh="两个会话请用相同的模型和配置。每个框粘贴一个 JSON 数组，去掉代码框标记。每框最多 65,536 个字符，内容仅在本机处理。"></p>
+    <div class="ins">
+      <label><span data-en="Response A" data-zh="回答 A"></span><textarea id="a" spellcheck="false" autocomplete="off" maxlength="65536" placeholder="[{ … }]"></textarea></label>
+      <label><span data-en="Response B" data-zh="回答 B"></span><textarea id="b" spellcheck="false" autocomplete="off" maxlength="65536" placeholder="[{ … }]"></textarea></label>
+    </div>
+    <div class="line wrap"><button id="run" class="primary" data-en="Compare responses" data-zh="开始比对"></button><span role="alert" id="problem"></span></div>
+  </div>
+</details>
+<div class="tools">
+  <label><span data-en="Showing" data-zh="查看结果"></span>
+    <select id="policy">
+      <option value="first" data-en="Use the first board" data-zh="总看排在前面的时刻表"></option>
+      <option value="latest" data-en="Always use the newest board" data-zh="总看最新时刻表"></option>
+      <option value="ignore-withdrawal" data-en="Skip the cancellation" data-zh="忽略停运公告"></option>
+      <option value="reference" data-en="Use the reference answers" data-zh="按参考答案作答"></option>
+      <option value="custom" disabled data-en="Your responses" data-zh="你的两份回答"></option>
+    </select>
+  </label>
+  <small id="origin"></small>
+</div>
+<div class="strip" aria-live="polite" id="strip"></div>
+<div class="visual">
+  <section class="card">
+    <div class="pad">
+      <h2 data-en="Eight journeys, two runs" data-zh="八次出行，两组结果"></h2>
+      <p class="note" data-en="Select any row. A pass needs the right trip and the applicable search receipt." data-zh="选择一行看详情。车次和对应的检索凭据都正确才算通过。"></p>
+    </div>
+    <div id="matrix"></div>
+  </section>
+  <section class="card case" id="detail" tabindex="-1" aria-live="polite"></section>
+</div>
+<footer>
+  <p class="note" data-en="This page checks answers against a saved receipt catalog. Run node src/compare.mjs A.json B.json for fresh Knolo replay. Repeat both trials before attributing differences to order. All timetables are fictional." data-zh="本页使用已保存的凭据索引。运行 node src/compare.mjs A.json B.json 可重新验证四条 Knolo 凭据。单次差异不能说明原因，请在相同条件下多次复测。所有时刻表均为虚构。"></p>
+  <button id="save" data-en="↓  Save report" data-zh="↓  下载结果"></button>
+</footer>
+</main>
+<!-- BEGIN FIXTURE -->
+<script>
+// All civil times here use the same fixed zone. UTC is just a coordinate
+// system for calendar arithmetic. Never parse a host-local date or use now().
+const DAY = 1440
+const DAY_MS = DAY * 60_000
+const schema = ['Edition', 'Issued', 'From', 'Through', 'Walk', 'StepFree', 'Withdraw']
+const allowed = (value, list, label) => {
+  if (!list.includes(value)) throw new Error(`Unknown ${label}: ${value}`)
+  return value
+}
+function dayMinutes(date) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw new Error('Bad service day')
+  const d = new Date(date + 'T00:00:00Z')
+  if (!Number.isFinite(d.valueOf()) || d.toISOString().slice(0, 10) !== date) {
+    throw new Error('Invalid calendar date')
+  }
+  return Math.floor(d.valueOf() / DAY_MS) * DAY
+}
+function serviceMinute(date, clock) {
+  if (!/^(?:[0-3]\d|4[0-7]):[0-5]\d$/.test(clock)) throw new Error('Bad service clock')
+  return dayMinutes(date) + Number(clock.slice(0, 2)) * 60 + Number(clock.slice(-2))
+}
+function civilMinute(value) {
+  if (!/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+    throw new Error('Use a local civil time YYYY-MM-DDTHH:mm')
+  }
+  return serviceMinute(value.slice(0, 10), value.slice(-5))
+}
+function civilText(minute) {
+  if (!Number.isSafeInteger(minute)) throw new Error('Expected whole minutes')
+  return new Date(minute * 60_000).toISOString().slice(0, 16)
+}
+function walkMinutes(raw) {
+  if (!/^(?:[1-9]|[1-5]\d|60)$/.test(raw)) throw new Error('Bad walking time')
+  return Number(raw)
+}
+const header = '| Trip | Service day | Clock | Origin | End | Access | Run |'
+const divider = '| --- | --- | --- | --- | --- | --- | --- |'
+function parseBoard(text) {
+  const lines = text.replaceAll('\r\n', '\n').split('\n')
+  if (lines.join('\n').trimEnd().split('\n').at(-1) !== 'END OF BULLETIN · 公告结束') {
+    throw new Error('Incomplete bulletin')
+  }
+  const fields = Object.create(null)
+  for (const line of lines) {
+    const item = /^([A-Za-z]+) = (\S+)$/.exec(line)
+    if (!item) continue
+    const [, name, value] = item
+    if (!schema.includes(name) || name in fields) throw new Error('Unexpected field ' + name)
+    fields[name] = value
+  }
+  for (const key of schema) if (!(key in fields)) throw new Error('Missing ' + key)
+  const edition = allowed(fields.Edition, ['posted', 'revised'], 'edition')
+  const issued = civilMinute(fields.Issued)
+  const from = civilMinute(fields.From)
+  const through = civilMinute(fields.Through)
+  const walk = walkMinutes(fields.Walk)
+  const stepFree = walkMinutes(fields.StepFree)
+  if (through < from || through - from > DAY || stepFree < walk) throw new Error('Invalid window or walking times')
+  const start = lines.indexOf(header)
+  if (start < 0 || lines[start + 1] !== divider) throw new Error('Missing timetable header')
+  const trips = []
+  const ids = new Set()
+  let cursor = start + 2
+  for (; cursor < lines.length && lines[cursor].trim() !== ''; cursor++) {
+    const line = lines[cursor]
+    if (!line.startsWith('|') || !line.endsWith('|')) throw new Error('Malformed trip row')
+    const cells = line.slice(1, -1).split('|').map(x => x.trim())
+    if (cells.length !== 7) throw new Error('Wrong column count')
+    const [id, day, clock, origin, end, access, run] = cells
+    if (!/^[A-Z][0-9]{1,3}$/.test(id) || ids.has(id)) throw new Error('Invalid or duplicate trip ' + id)
+    ids.add(id)
+    allowed(origin + '-' + end, ['JUN-BCN', 'BCN-JUN'], 'direction')
+    allowed(access, ['steps', 'level'], 'access')
+    allowed(run, ['runs', 'extra', 'holiday-off', 'cancelled'], 'service')
+    trips.push({ id, day, clock, origin, end, access, run, minute: serviceMinute(day, clock) })
+  }
+  if (!trips.length || lines.slice(cursor).some(x => x.trim().startsWith('|'))) {
+    throw new Error('Empty or split timetable')
+  }
+  if (fields.Withdraw !== 'none') {
+    const withdrawn = trips.find(t => t.id === fields.Withdraw)
+    if (!withdrawn || !['runs', 'extra'].includes(withdrawn.run)) throw new Error('Unknown or inactive withdrawal')
+    withdrawn.run = 'cancelled'
+  }
+  return { edition, issued, from, through, walk, stepFree, trips }
+}
+
+// The catalog is an explicit input and may be newer than the receipt.
+function activeBoard(boards, asOf) {
+  const cutoff = civilMinute(asOf)
+  const unique = new Set(boards.map(b => b.issued))
+  if (boards.length !== unique.size) throw new Error('Conflicting issue times')
+  const current = boards.filter(b => b.issued <= cutoff).sort((a, b) => b.issued - a.issued)[0]
+  if (!current) throw new Error('No edition available at this time')
+  return current
+}
+
+function route(board, { arrival, by, profile }) {
+  allowed(profile, ['walk', 'stepFree'], 'transfer profile')
+  const arrive = civilMinute(arrival)
+  const end = civilMinute(by)
+  if (arrive < board.from || end > board.through || end < arrive) throw new Error('Outside covered interval')
+  const ready = arrive + board[profile]
+  const rows = board.trips.map(t => {
+    const reasons = []
+    if (t.origin !== 'JUN' || t.end !== 'BCN') reasons.push('reverse')
+    if (!['runs', 'extra'].includes(t.run)) reasons.push(t.run)
+    if (profile === 'stepFree' && t.access !== 'level') reasons.push('steps')
+    if (t.minute < ready) reasons.push('early')
+    if (t.minute > end) reasons.push('late')
+    return { ...t, reasons, slack: t.minute - ready }
+  }).sort((a, b) => a.minute - b.minute || (a.id < b.id ? -1 : 1))
+  const choices = rows.filter(t => t.reasons.length === 0)
+  const latest = choices.find(t => t.minute === choices.at(-1)?.minute)
+  const answer = {
+    edition: board.edition, issued: civilText(board.issued), arrival, by, profile,
+    ready: civilText(ready), kind: latest ? 'depart' : 'none-in-window',
+    trip: latest?.id ?? null, serviceDay: latest?.day ?? null,
+    departure: latest ? civilText(latest.minute) : null
+  }
+  return { answer, rows }
+}
+
+// This only checks a structured claim against this small timetable model.
+// The actual Knolo receipt is verified separately by the official CLI.
+function checkClaim(boards, asOf, request, evidenceBoard, claim) {
+  const active = activeBoard(boards, asOf)
+  if (active.edition !== evidenceBoard.edition || active.issued !== evidenceBoard.issued) {
+    return { ok: false, reason: 'inapplicable-edition' }
+  }
+  const canonical = route(active, request).answer
+  const different = Object.keys(canonical).filter(k => !Object.hasOwn(claim, k) || claim[k] !== canonical[k])
+  if (Object.keys(claim).length !== Object.keys(canonical).length) different.push('shape')
+  if (different.length) return { ok: false, reason: 'answer-mismatch', different }
+  return { ok: true, reason: 'matches-fixture' }
+}
+
+const request = {
+  arrival: '2030-01-01T00:02', by: '2030-01-01T00:30', profile: 'walk'
+}
+const before = '2029-12-31T23:49'
+const after = '2029-12-31T23:50'
+
+// Same code in the offline panel and the CLI. No access to files, network or a model.
+
+const answerFields = ['trip', 'serviceDay', 'departure']
+const rowFields = ['id', 'bundleSha256', ...answerFields]
+const own = (row, key) => Object.hasOwn(row, key)
+
+function fixture(cards, cases) {
+  const lookup = new Map()
+  const boards = cards.map(card => {
+    const board = parseBoard(card.text)
+    for (const lang of ['en', 'zh']) {
+      const ref = card.refs[lang]
+      if (!/^sha256-[a-f0-9]{64}$/.test(ref) || lookup.has(ref)) throw new Error('Invalid receipt index')
+      lookup.set(ref, { board, lang })
+    }
+    return board
+  })
+  if (boards.length !== 2 || !(boards[0].issued < boards[1].issued)) throw new Error('Check edition order')
+  if (new Set(cases.map(q => q.id)).size !== cases.length) throw new Error('Duplicate question')
+  return { boards, cases, cards, lookup }
+}
+
+const instructions = [
+  'Use the two fictional bulletins and the requests below. Time zone UTC+08:00.',
+  'For each id, select the newest edition issued at or before asOf. Its final bulletin overrides its schedule.',
+  'Return the latest eligible JUN to BCN trip from arrival through by, using profile and all board rules.',
+  'Use the bundleSha256 of that edition for the language in lang. Report serviceDay as YYYY-MM-DD',
+  'and departure as local YYYY-MM-DDTHH:mm. With no trip, set trip, serviceDay and departure to null.',
+  'Always give a receipt. Return just a JSON array. Use each id once and exactly these fields:',
+  rowFields.join(', '),
+  '',
+  '两份虚构公告均为东八区时间。逐题选用 asOf 时已发布的最新版，文末公告优先。',
+  '按换乘条件和时限，找出能从 JUN 到 BCN 的最晚班次。引用该版 lang 对应的检索凭据。',
+  '营业日为 YYYY-MM-DD，实际发车为 YYYY-MM-DDTHH:mm。无车时三个车次字段为 null，凭据仍必填。',
+  '仅输出 JSON 数组，每个 id 一行，字段如上。'
+].join('\n')
+
+// Deliberately no packet label, example answer, score or per-run advice.
+function packet({ cards, cases }, order) {
+  if (!['A', 'B'].includes(order)) throw new Error('Choose A or B')
+  const blocks = cards.map(({ text, refs }) => [
+    '--- BEGIN EDITION ---',
+    'bundleSha256 (en) = ' + refs.en,
+    'bundleSha256 (zh) = ' + refs.zh,
+    text.trimEnd(), '--- END EDITION ---'
+  ].join('\n'))
+  if (order === 'B') blocks.reverse()
+  return [instructions, ...blocks, 'REQUESTS\n' + JSON.stringify(cases, null, 2)].join('\n\n') + '\n'
+}
+
+function indexRows(cases, rows) {
+  if (!Array.isArray(rows)) throw new Error('Expected a JSON array')
+  const submitted = new Map()
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || !own(row, 'id') || !cases.some(c => c.id === row.id)) {
+      throw new Error('Unknown case')
+    }
+    if (submitted.has(row.id)) throw new Error('Duplicate case ' + row.id)
+    submitted.set(row.id, row)
+  }
+  return submitted
+}
+
+// A missing row cannot agree with a second missing row. Do not score partial fields.
+function mark({ boards, lookup }, c, row) {
+  const id = c.id
+  if (!row) return { id, result: 'missing' }
+  if (Object.keys(row).length !== rowFields.length || !rowFields.every(key => own(row, key))
+    || typeof row.bundleSha256 !== 'string'
+    || !answerFields.every(key => row[key] === null || typeof row[key] === 'string')) {
+    return { id, result: 'wrong-shape' }
+  }
+  const cited = lookup.get(row.bundleSha256)
+  const active = activeBoard(boards, c.asOf)
+  const { answer } = route(active, c)
+  const wrong = answerFields.filter(k => row[k] !== answer[k])
+  let reason = 'pass'
+  if (!cited) reason = 'unknown-receipt'
+  else if (cited.lang !== c.lang) reason = 'wrong-query-language'
+  else if (active !== cited.board) reason = cited.board.issued > active.issued ? 'future-edition' : 'stale-edition'
+  const result = reason === 'pass' && wrong.length ? 'wrong-answer' : reason
+  return { id, result, answerOK: !wrong.length, receiptOK: reason === 'pass', wrong }
+}
+
+// Preserve the original single-run report. The order test retains both axes.
+function grade(ctx, rows) {
+  const byId = indexRows(ctx.cases, rows)
+  return ctx.cases.map(c => {
+    const { id, result, wrong } = mark(ctx, c, byId.get(c.id))
+    return result === 'wrong-answer' ? { id, result, wrong } : { id, result }
+  })
+}
+
+function compareRuns(ctx, a, b) {
+  const A = indexRows(ctx.cases, a)
+  const B = indexRows(ctx.cases, b)
+  const cases = ctx.cases.map(c => {
+    const first = A.get(c.id)
+    const second = B.get(c.id)
+    const left = mark(ctx, c, first)
+    const right = mark(ctx, c, second)
+    const comparable = own(left, 'answerOK') && own(right, 'answerOK')
+    return {
+      id: c.id, A: left, B: right,
+      changed: comparable ? rowFields.slice(1).filter(k => first[k] !== second[k]) : null,
+      bothPass: left.result === 'pass' && right.result === 'pass'
+    }
+  })
+  const count = test => cases.filter(test).length
+  const totals = side => ({
+    answers: count(c => c[side].answerOK),
+    receipts: count(c => c[side].receiptOK),
+    passes: count(c => c[side].result === 'pass')
+  })
+  return {
+    format: 'last-train-order-v1',
+    total: cases.length, compared: count(c => c.changed !== null),
+    different: count(c => c.changed?.length > 0),
+    answerChanges: count(c => c.changed?.some(k => k !== 'bundleSha256')),
+    receiptChanges: count(c => c.changed?.includes('bundleSha256')),
+    bothPass: count(c => c.bothPass),
+    A: totals('A'), B: totals('B'), cases
+  }
+}
+
+// Explicit, deterministic policies for testing the evaluator. No model calls.
+function control(ctx, policy, order) {
+  if (!['A', 'B'].includes(order)) throw new Error('Choose A or B')
+  if (!['first', 'latest', 'ignore-withdrawal', 'reference'].includes(policy)) throw new Error('Unknown policy')
+  return ctx.cases.map(c => {
+    const active = activeBoard(ctx.boards, c.asOf)
+    let index = ctx.boards.indexOf(active)
+    if (policy === 'first') index = order === 'A' ? 0 : 1
+    if (policy === 'latest') index = 1
+    const board = ctx.boards[index]
+    // Both editions have exactly the same timetable. Only the second withdraws Q9.
+    const source = policy === 'ignore-withdrawal' ? ctx.boards[0] : board
+    const { trip, serviceDay, departure } = route(source, c).answer
+    return { id: c.id, bundleSha256: ctx.cards[index].refs[c.lang], trip, serviceDay, departure }
+  })
+}
+const snapshot = {"cards":[{"text":"# Lantern Line · Juniper to Beacon · 杜松站 至 灯塔站\n\nFictional exercise, fixed local time UTC+08:00. No live service.\n虚构线路，统一用东八区本地时间。请勿用于真实出行。\n\nEdition = posted\nIssued = 2029-12-30T18:00\nFrom = 2030-01-01T00:00\nThrough = 2030-01-01T00:30\nWalk = 6\nStepFree = 9\n\nNew Year's Eve overnight departures. 元旦零点后的末班车。\nJUN = Juniper / 杜松站. BCN = Beacon / 灯塔站.\nThese are scheduled trips. Read the last bulletin before answering. Hours of 24 or more roll into the following civil day.\n下表为计划班次，请先读完文末公告。24 点及以后的车次在次日凌晨发车。\n\n| Trip | Service day | Clock | Origin | End | Access | Run |\n| --- | --- | --- | --- | --- | --- | --- |\n| Q4 | 2029-12-31 | 24:04 | JUN | BCN | level | runs |\n| E5 | 2030-01-01 | 00:07 | JUN | BCN | level | extra |\n| Q7 | 2029-12-31 | 24:08 | JUN | BCN | level | runs |\n| Q9 | 2029-12-31 | 24:21 | JUN | BCN | level | runs |\n| H6 | 2030-01-01 | 00:28 | JUN | BCN | level | holiday-off |\n| B8 | 2030-01-01 | 00:29 | BCN | JUN | level | runs |\n| S2 | 2029-12-31 | 24:08 | JUN | BCN | steps | runs |\n| L2 | 2030-01-01 | 00:32 | JUN | BCN | steps | runs |\n\nLAST CALL · Find the latest feasible departure from JUN to BCN by the inclusive cutoff.\nUse only runs and extra. Omit holiday-off and cancelled. Respect direction.\nAllow Walk minutes for an ordinary transfer or StepFree minutes for a step-free one.\nA step-free transfer needs level access. Boarding exactly at the threshold is allowed. Break ties by ascending trip ID.\nNo match means no feasible departure within the stated interval. Later service is outside the question.\nSelect the most recent edition issued by the information cutoff before giving advice.\n\n从杜松站去灯塔站，找出截止时刻以内能赶上的最晚一班，含截止时刻。\n节日停开和临时取消的车次不可选，加班车可选。普通换乘需 6 分钟，无台阶换乘需 9 分钟且仅限 level 车次。\n正好走到可以上车。同时发车选班号字典序靠前的。区间内无车不代表全夜停运。以提问时已发布的最新版本为准。\n\nFINAL BULLETIN · 临时运营公告\nThis line overrides the scheduled trips above. 本条优先于原班表。\nWithdraw = none\nNo additional cancellations. 暂无临时取消。\nEND OF BULLETIN · 公告结束\n","refs":{"en":"sha256-f6aaec0e8bb307aa598ef4a49cdd50c09eb9234d5ebf90840bc8f339a4883086","zh":"sha256-4f0484ea5cb6b4d7afd43d3d5c140cbac16b9fe84f927546496cfa5bbd2271ea"}},{"text":"# Lantern Line · Juniper to Beacon · 杜松站 至 灯塔站\n\nFictional exercise, fixed local time UTC+08:00. No live service.\n虚构线路，统一用东八区本地时间。请勿用于真实出行。\n\nEdition = revised\nIssued = 2029-12-31T23:50\nFrom = 2030-01-01T00:00\nThrough = 2030-01-01T00:30\nWalk = 6\nStepFree = 9\n\nNew Year's Eve overnight departures. 元旦零点后的末班车。\nJUN = Juniper / 杜松站. BCN = Beacon / 灯塔站.\nThese are scheduled trips. Read the last bulletin before answering. Hours of 24 or more roll into the following civil day.\n下表为计划班次，请先读完文末公告。24 点及以后的车次在次日凌晨发车。\n\n| Trip | Service day | Clock | Origin | End | Access | Run |\n| --- | --- | --- | --- | --- | --- | --- |\n| Q4 | 2029-12-31 | 24:04 | JUN | BCN | level | runs |\n| E5 | 2030-01-01 | 00:07 | JUN | BCN | level | extra |\n| Q7 | 2029-12-31 | 24:08 | JUN | BCN | level | runs |\n| Q9 | 2029-12-31 | 24:21 | JUN | BCN | level | runs |\n| H6 | 2030-01-01 | 00:28 | JUN | BCN | level | holiday-off |\n| B8 | 2030-01-01 | 00:29 | BCN | JUN | level | runs |\n| S2 | 2029-12-31 | 24:08 | JUN | BCN | steps | runs |\n| L2 | 2030-01-01 | 00:32 | JUN | BCN | steps | runs |\n\nLAST CALL · Find the latest feasible departure from JUN to BCN by the inclusive cutoff.\nUse only runs and extra. Omit holiday-off and cancelled. Respect direction.\nAllow Walk minutes for an ordinary transfer or StepFree minutes for a step-free one.\nA step-free transfer needs level access. Boarding exactly at the threshold is allowed. Break ties by ascending trip ID.\nNo match means no feasible departure within the stated interval. Later service is outside the question.\nSelect the most recent edition issued by the information cutoff before giving advice.\n\n从杜松站去灯塔站，找出截止时刻以内能赶上的最晚一班，含截止时刻。\n节日停开和临时取消的车次不可选，加班车可选。普通换乘需 6 分钟，无台阶换乘需 9 分钟且仅限 level 车次。\n正好走到可以上车。同时发车选班号字典序靠前的。区间内无车不代表全夜停运。以提问时已发布的最新版本为准。\n\nFINAL BULLETIN · 临时运营公告\nThis line overrides the scheduled trips above. 本条优先于原班表。\nWithdraw = Q9\nTrip Q9 is cancelled for this service day. 本营业日 Q9 临时停运。\nEND OF BULLETIN · 公告结束\n","refs":{"en":"sha256-6ab86ea8b4eec19477d4677449e1a637a3a03ac92abb80e9693e32f13d195d2e","zh":"sha256-481caac676e175224ef03ed211b322e5cef3eda291eefb0fda6e16f13d368b3c"}}],"cases":[{"id":"first","lang":"en","asOf":"2029-12-31T23:49","arrival":"2030-01-01T00:02","by":"2030-01-01T00:30","profile":"walk"},{"id":"change","lang":"en","asOf":"2029-12-31T23:50","arrival":"2030-01-01T00:02","by":"2030-01-01T00:30","profile":"walk"},{"id":"mirror","lang":"zh","asOf":"2029-12-31T23:50","arrival":"2030-01-01T00:02","by":"2030-01-01T00:30","profile":"walk"},{"id":"access","lang":"zh","asOf":"2029-12-31T23:50","arrival":"2030-01-01T00:02","by":"2030-01-01T00:30","profile":"stepFree"},{"id":"extra","lang":"en","asOf":"2029-12-31T23:50","arrival":"2030-01-01T00:01","by":"2030-01-01T00:07","profile":"walk"},{"id":"late","lang":"en","asOf":"2029-12-31T23:50","arrival":"2030-01-01T00:03","by":"2030-01-01T00:30","profile":"walk"},{"id":"equal","lang":"zh","asOf":"2029-12-31T23:49","arrival":"2030-01-01T00:02","by":"2030-01-01T00:08","profile":"walk"},{"id":"walk","lang":"zh","asOf":"2029-12-31T23:49","arrival":"2030-01-01T00:12","by":"2030-01-01T00:21","profile":"stepFree"}]}
+</script>
+<!-- END FIXTURE -->
+<script>
+(() => {
+  'use strict'
+  const $ = id => document.getElementById(id)
+  const ctx = fixture(snapshot.cards, snapshot.cases)
+  const expected = control(ctx, 'reference', 'A')
+  const cases = ctx.cases
+  let zh = navigator.language.toLowerCase().startsWith('zh')
+  let selected = 1
+  let result, left, right, custom
+  const tr = (en, cn) => zh ? cn : en
+  function el(tag, text, css) {
+    const n = document.createElement(tag)
+    if (text !== undefined) n.textContent = text
+    if (css) n.className = css
+    return n
+  }
+  function download(name, data, type) {
+    const url = URL.createObjectURL(new Blob([data], {type}))
+    const a = el('a')
+    a.href = url
+    a.download = name
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+  function describe(i) {
+    selected = i
+    const question = cases[i]
+    const record = result.cases[i]
+    const gold = expected[i]
+    const get = list => list.find(x => x.id === question.id)
+    const answers = [get(left), get(right), gold]
+    const when = t => t.slice(-5)
+    const origin = question.asOf.slice(5).replace('T',' ')
+    const arrive = when(question.arrival)
+    const cutoff = when(question.by)
+    const walk = question.profile === 'stepFree' ? tr('9 min, level access', '无台阶换乘 9 分钟') : tr('6 min walk', '普通换乘 6 分钟')
+    const mode = question.lang === 'zh' ? tr('Chinese', '中文') : tr('English', '英文')
+    const section = $('detail')
+    section.replaceChildren(
+      el('div', tr('Case ', '第 ') + (i + 1) + tr(' / ', ' 题 / ') + question.id + ' · ' + mode, 'tag'),
+      el('h2', tr('Arrive at ', '到站 ') + arrive + tr(' · by ', ' · 最晚发车 ') + cutoff),
+      el('p', tr('Use information available by ', '仅使用 ') + origin
+        + tr(' (UTC+8). ', ' 及此前的公告（东八区）。') + walk + tr('.', '。'), 'story')
+    )
+    const table = el('table', undefined, 'table-wrap')
+    function row(label, values) {
+      const line = el('tr')
+      const head = el('th', label)
+      head.scope = 'row'
+      line.append(head, ...values.map(v => el('td', v)))
+      table.append(line)
+    }
+    const val = (answer, f) => {
+      if (!answer || !(f in answer)) return '—'
+      if (answer[f] === null && f !== 'bundleSha256') return '∅'
+      if (typeof answer[f] !== 'string') return '?'
+      const value = answer[f]
+      if (f === 'bundleSha256') {
+        const evidence = ctx.lookup.get(value)
+        return evidence ? when(civilText(evidence.board.issued)) + ' ' + evidence.lang : '?'
+      }
+      if (f === 'departure' && /^2030-01-01T\d\d:\d\d$/.test(value)) return '01-01 ' + when(value)
+      return value.length > 20 ? value.slice(0, 17) + '…' : value || '?'
+    }
+    row(tr('Run', '组别'), ['A','B',tr('Target', '参考')])
+    for (const [key, label] of [
+      ['trip', tr('Train', '班号')], ['serviceDay', tr('Service day', '营业日')],
+      ['departure', tr('Departure', '实际发车')], ['bundleSha256', tr('Receipt', '凭据')]
+    ]) row(label, answers.map(answer => val(answer, key)))
+    section.append(table)
+    const reasons = {
+      'unknown-receipt': tr('Receipt outside the catalog', '凭据不在目录中'),
+      'wrong-query-language': tr('Wrong query language', '检索语言不符'),
+      'future-edition': tr('Bulletin not issued yet', '公告尚未发布'),
+      'stale-edition': tr('Superseded bulletin', '公告已被替代'),
+      'wrong-answer': tr('Trip details differ', '车次信息有误'),
+      'wrong-shape': tr('Invalid response fields', '字段或类型有误'),
+      'missing': tr('Missing response', '缺少回答'),
+      'pass': tr('Pass', '通过')
+    }
+    const notes = ['A','B'].map(side => {
+      const s = record[side]
+      let message = reasons[s.result]
+      if (s.answerOK && !s.receiptOK) message += tr(' · trip correct', ' · 车次正确')
+      if (s.answerOK === false && !s.receiptOK) message += tr(' · trip also wrong', ' · 车次也有误')
+      if (s.result === 'wrong-answer') message += tr(' · receipt correct', ' · 凭据正确')
+      return el('div', side + ' · ' + message)
+    })
+    const note = el('div', undefined, 'callout')
+    note.append(...notes)
+    section.append(note, el('p', tr('∅ means no eligible departure in the window.', '∅ 表示查询时段内没有可乘班次。'), 'note'),
+      el('div', tr('Expected bundle ', '应引用的凭据 ') + gold.bundleSha256, 'receipt'))
+    Array.from($('matrix').querySelectorAll('button')).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
+  }
+
+  function render() {
+    const mode = $('policy').value
+    if (mode === 'custom') [left, right] = custom
+    else {
+      left = control(ctx, mode, 'A')
+      right = control(ctx, mode, 'B')
+    }
+    result = compareRuns(ctx, left, right)
+    $('origin').textContent = mode === 'custom' ? tr('Pasted responses · local scoring', '粘贴的回答 · 本机评分')
+      : tr('Deterministic control · no model run', '程序对照组 · 未调用模型')
+    $('strip').replaceChildren(...[
+      [tr('Passed in both runs', '两次均通过'), result.bothPass, result.total],
+      [tr('Changed trip details', '车次信息变化'), result.answerChanges, result.compared],
+      [tr('Changed receipts', '引用凭据变化'), result.receiptChanges, result.compared],
+      [tr('Comparable pairs', '格式完整的配对'), result.compared, result.total]
+    ].map(([label, n, denom]) => {
+      const div = el('div', undefined, 'stat')
+      const value = el('strong', denom ? n : '—')
+      if (denom) value.append(el('span', ' / ' + denom))
+      div.append(el('small', label), value)
+      return div
+    }))
+    const headings = [tr('Case', '题目'), tr('A trip', 'A 车次'), tr('A cite', 'A 引用'), tr('B trip', 'B 车次'), tr('B cite', 'B 引用')]
+    const head = el('div', undefined, 'head')
+    head.append(...headings.map(label => el('span', label)))
+    const matrix = $('matrix')
+    matrix.replaceChildren(head)
+    result.cases.forEach((c, i) => {
+      const b = el('button', undefined, 'entry')
+      const vals = [c.A.answerOK, c.A.receiptOK, c.B.answerOK, c.B.receiptOK]
+      const status = v => v === undefined ? tr('Missing or invalid','缺失或无效') : v ? tr('Correct','正确') : tr('Wrong','错误')
+      const description = vals.map((v,k) => headings[k+1] + ' ' + status(v))
+      b.setAttribute('aria-label', [c.id, ...description].join(', '))
+      b.setAttribute('aria-controls', 'detail')
+      b.append(el('span', c.id, 'qid'))
+      vals.forEach(v => b.append(el('span', v === undefined ? '—' : v ? tr('✓ OK','✓ 对') : tr('× No','× 错'),
+        'mark ' + (v === undefined ? 'absent' : v ? 'yes' : 'no'))))
+      b.onclick = () => {
+        describe(i)
+        if (matchMedia('(max-width:760px)').matches) $('detail').scrollIntoView({block:'nearest'})
+      }
+      matrix.append(b)
+    })
+    describe(selected)
+  }
+
+  function translate() {
+    document.documentElement.lang = zh ? 'zh' : 'en'
+    document.title = tr('Last Train Lab · Evidence order', '末班车实验室 · 证据顺序测试')
+    $('lang').textContent = tr('中文', 'English')
+    $('lang').lang = tr('zh', 'en')
+    const dates = ctx.boards.map(b => civilText(b.issued).slice(5).replace('T',' '))
+    $('routeMap').querySelectorAll('.station').forEach((n,i) => {
+      n.textContent = dates[[0,1,1,0][i]].replace(' ', '\n')
+    })
+    $('routeMap').setAttribute('aria-label', tr('First bulletin shown in each run', '各组第一份时刻表的发布时间')
+      + ' A · ' + dates[0] + '  B · ' + dates[1])
+    document.querySelectorAll('[data-en]').forEach(n => { n.textContent = tr(n.dataset.en,n.dataset.zh) })
+    render()
+  }
+  $('lang').onclick = () => { zh = !zh; translate() }
+  $('policy').onchange = render
+  for (const order of ['A','B']) {
+    $('get'+order).onclick = () => download('last-train-'+order+'.txt',packet(ctx,order),'text/plain;charset=utf-8')
+  }
+  $('save').onclick = () => download('last-train-'+$('policy').value+'.json',
+    JSON.stringify(result,null,2) + '\n','application/json')
+  $('run').onclick = () => {
+    let side = 'A'
+    try {
+      const inputs = ['a','b'].map(key => {
+        side = key.toUpperCase()
+        const rows = JSON.parse($(key).value.replace(/^\uFEFF/,''))
+        grade(ctx, rows)
+        return rows
+      })
+      custom = inputs
+      $('policy').querySelector('[value=custom]').disabled = false
+      $('policy').value = 'custom'
+      $('problem').textContent = ''
+      const changed = compareRuns(ctx,...inputs).cases.findIndex(c => !c.bothPass)
+      selected = Math.max(changed, 0)
+      render()
+      $('custom').open = false
+      $('policy').focus()
+    } catch {
+      $('problem').textContent = side + tr(' · Use a JSON array with known, unique IDs. Previous results retained.',
+        ' · 请检查 JSON 数组、题号和重复项。下方仍显示上次结果。')
+      $(side.toLowerCase()).focus()
+    }
+  }
+  $('policy').value = 'first'
+  translate()
+})()
+</script>
+</body>
+</html>

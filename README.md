@@ -2,7 +2,7 @@
 
 **A search can replay perfectly after the last train has been cancelled.** This small, bilingual Knolo exercise gives an agent two genuine search receipts and asks which one applies to the passenger's question.
 
-[中文说明](#中文说明) · [Archived outputs](evidence/) · [Eight test questions](exercise/requests.json) · [Knolo Challenge, lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294)
+[中文说明](#中文说明) · [Archived outputs](evidence/) · [Eight test questions](exercise/requests.json) · [Paired evaluation](exercise/order.md) · [Knolo Challenge, lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294)
 
 ![Two departure boards for the same passenger, showing 00:21 before a cancellation and 00:08 after it](preview.png)
 
@@ -19,6 +19,12 @@ A passenger arrives at Juniper at 00:02 on January 1. They need six minutes to r
 
 Move arrival to **00:03**. The revised schedule has no feasible train in the window. Try the step-free transfer, or set arrival to 00:01 and the cutoff to 00:07 to catch the extra service.
 
+## Does order change an agent's answer?
+
+[Open the paired evaluation](exercise/order.md) or download **[order.html](order.html)** and open it offline. Give an assistant the same eight requests in two fresh sessions, with the two complete boards in opposite orders. Compare both JSON responses locally. The panel scores the trip and receipt independently.
+
+A control that always reads the first board changes **six trips and eight citations** when the boards swap. Ignoring the cancellation gives eight applicable citations but only four correct trips. These numbers describe deterministic controls. You supply the model responses.
+
 ## Reproduce the checks
 
 Tested with Node 24.24.0 and pnpm 11.25.0 on Windows. Use Node 22.14+ and pnpm 11. The first install needs a package registry or a populated local cache. Everything below the install line runs locally.
@@ -28,6 +34,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 node --test
 node src/verify.mjs
 node src/viewer.mjs --check
+node src/panel.mjs --check
 node src/grade.mjs exercise/reference.json
 ```
 
@@ -70,6 +77,8 @@ See [the two full pins and a sample result](EVIDENCE.md). The verified object is
 The demo uses [Knolo Box](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/pack-share-mount.md) 0.1.2, Core 6.2.4, MCP 0.2.4 and [CLI](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/receipt-bundle.md) 6.2.11. The two queries are `Juniper Beacon` and `杜松站 灯塔站`. Caller details are redacted, the queries remain public.
 
 ## 中文说明
+
+下载 [order.html](order.html) 后离线打开，可分别给两个新会话发送同一组问题，只交换时刻表排列顺序。粘贴两轮回答后，逐题查看车次是否准确、引用凭据是否适用。[对照测试说明](exercise/order.md#中文操作)
 
 把仓库下载到本机后，直接打开 **index.html**。右上角可以切换语言。旅客在元旦 00:02 到达杜松站，走 6 分钟到站台。旧表最后一班是 Q9。前一晚 23:50 的公告取消了 Q9，旅客只能赶上 00:08 发车的 Q7。把到站时间往后调 1 分钟，查询区间内就没有能赶上的车了。
 
